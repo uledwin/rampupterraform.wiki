@@ -1,15 +1,16 @@
-We need to create a custom role, because we need to admin some roles, and this is not included in the contributor role permissions.
+We need to create a custom role because we need to admin some roles, and this is not included in the contributor role permissions.
 
 
-1.  Run Connect-AzAccount cmdlet and sign-in with the subscription owner account. If you don't have Az Module installed, please refer to your azure portal and open cloud shell.
+1.  Run the Connect-AzAccount cmdlet and sign in with the subscription owner account. If you don't have Az Module installed, please refer to your azure portal and open the cloud shell.
 
-2. Run Get-AzRoleDefinition contributor | ConvertTo-Json > rbac.json to export the Contributor role to a JSON file.
+2. Run the folowing command to export the Contributor role to a JSON file.
+   Get-AzRoleDefinition contributor | ConvertTo-Json > rbac.json 
 
-Open the JSON file in notepad or any other text editor and remove "Microsoft.Authorization/*/Write", line under NotActions section.
+Open the JSON file in notepad or any other text editor and remove the "Microsoft.Authorization/*/Write", the line under NotActions section.
 
-Also update Name, Id, IsCustom, Description and AssignableScopes parameters. Please refer to the below sample for your reference:
+Also update Name, Id, IsCustom, Description, and AssignableScopes parameters. Please refer to the below sample for your reference:
 
-{
+ {
   "Name": "Custom Contributor",
   "Id": "1a200ac6-5a49-4198-9403-0af86342bd35",
   "IsCustom": true,
@@ -29,18 +30,25 @@ Also update Name, Id, IsCustom, Description and AssignableScopes parameters. Ple
   "AssignableScopes": [
     "/subscriptions/4e7a46b2-ae3f-47ad-abc1-18787dd5c735"
   ]
-}
+ }
 
 
-3.  Run az role definition create --role-definition rbac.json,  to create Custom RBAC role using the above JSON file.
+3.  Run the following command to create a Custom RBAC role using the above JSON file.
+    
+    az role definition create --role-definition rbac.json 
 
-4.  Run az role definition list --custom-role-only ,  to view the role.
+4.  Run the following command to view the role.
+    az role definition list --custom-role-only 
 
-5.  Run az ad sp create-for-rbac --name "eultengo-gh-actions-azure-tf" --role "Custom Contributor" --scopes /subscriptions/4e7a46b2-ae3f-47ad-abc1-18787dd5c735 --sdk-auth, to create a new rbac assigment
+5.  Run the following command to create a new RBAC assignment.
+
+   az ad sp create for rbac --name "NameofRBAC" --role "NameCustomRole" --scope /suscriptions/<numberOfSuscription> --sdk-auth 
+
+   az ad sp create-for-rbac --name "eultengo-gh-actions-azure-tf" --role "Custom Contributor" --scopes /subscriptions/4e7a46b2-ae3f-47ad-abc1-18787dd5c735 --sdk-auth
 
 Once this command run successfully you need to save the output to use in your authentication configuration, the output is something like this.
 
-{
+ {
   "clientId": "97f3634f-940d-4c8c-813e-e9af0f248f08",
   "clientSecret": "HFkmExq~Tj7mGq0wdsds3v6Qv8Z0ic7.-z8",
   "subscriptionId": "4e7a46r5-ae3f-47ad-abc1-18787dd5c735",
@@ -51,7 +59,13 @@ Once this command run successfully you need to save the output to use in your au
   "sqlManagementEndpointUrl": "https://management.core.windows.net:8443/",
   "galleryEndpointUrl": "https://gallery.azure.com/",
   "managementEndpointUrl": "https://management.core.windows.net/"
-}
+ }
+
+
+
+With this executed successfully you can use the clientId, clientSecret, subscriptionId, and tenantId to execute your Pipeline without problems.
+
+
 
 
 
