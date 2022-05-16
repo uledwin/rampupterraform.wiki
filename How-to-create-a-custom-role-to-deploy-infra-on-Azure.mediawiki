@@ -1,0 +1,59 @@
+We need to create a custom role, because we need to admin some roles, and this is not included in the contributor role permissions.
+
+
+1.  Run Connect-AzAccount cmdlet and sign-in with the subscription owner account. If you don't have Az Module installed, please refer to your azure portal and open cloud shell.
+
+2. Run Get-AzRoleDefinition contributor | ConvertTo-Json > rbac.json to export the Contributor role to a JSON file.
+
+Open the JSON file in notepad or any other text editor and remove "Microsoft.Authorization/*/Write", line under NotActions section.
+
+Also update Name, Id, IsCustom, Description and AssignableScopes parameters. Please refer to the below sample for your reference:
+
+{
+  "Name": "Custom Contributor",
+  "Id": "1a200ac6-5a49-4198-9403-0af86342bd35",
+  "IsCustom": true,
+  "Description": "Grants full access to manage all resources, allow you to assign roles in Azure RBAC but not delete roles in Azure RBAC manage assignments in Azure Blueprints, or share image galleries",
+  "Actions": [
+    "*"
+  ],
+  "NotActions": [
+    "Microsoft.Authorization/*/Delete",
+    "Microsoft.Authorization/elevateAccess/Action",
+    "Microsoft.Blueprint/blueprintAssignments/write",
+    "Microsoft.Blueprint/blueprintAssignments/delete",
+    "Microsoft.Compute/galleries/share/action"
+  ],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/subscriptions/4e7a46b2-ae3f-47ad-abc1-18787dd5c735"
+  ]
+}
+
+
+3.  Run az role definition create --role-definition rbac.json,  to create Custom RBAC role using the above JSON file.
+
+4.  Run az role definition list --custom-role-only ,  to view the role.
+
+5.  Run az ad sp create-for-rbac --name "eultengo-gh-actions-azure-tf" --role "Custom Contributor" --scopes /subscriptions/4e7a46b2-ae3f-47ad-abc1-18787dd5c735 --sdk-auth, to create a new rbac assigment
+
+Once this command run successfully you need to save the output to use in your authentication configuration, the output is something like this.
+
+{
+  "clientId": "97f3634f-940d-4c8c-813e-e9af0f248f08",
+  "clientSecret": "HFkmExq~Tj7mGq0wdsds3v6Qv8Z0ic7.-z8",
+  "subscriptionId": "4e7a46r5-ae3f-47ad-abc1-18787dd5c735",
+  "tenantId": "0b3fc178-b730-4e8b-9843-e81259237b77",
+  "activeDirectoryEndpointUrl": "https://login.microsoftonline.com",
+  "resourceManagerEndpointUrl": "https://management.azure.com/",
+  "activeDirectoryGraphResourceId": "https://graph.windows.net/",
+  "sqlManagementEndpointUrl": "https://management.core.windows.net:8443/",
+  "galleryEndpointUrl": "https://gallery.azure.com/",
+  "managementEndpointUrl": "https://management.core.windows.net/"
+}
+
+
+
+
+
