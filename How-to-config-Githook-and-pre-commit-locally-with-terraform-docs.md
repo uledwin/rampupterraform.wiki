@@ -34,7 +34,7 @@ In this script, we can see that we are using some commands to verify and check i
 
 #### 2. Change config on git to config this file as a pre-commit.
 
-> For this, we need to execute the next command to config the path of our folder and script.
+> For this, we need to execute the next command to config the path of our folder and script, if this option DOESN'T WORK, copy the pre-commit file to a folder in ".git/hooks" 
 
 `git config core.hookspath=githooks`
 
